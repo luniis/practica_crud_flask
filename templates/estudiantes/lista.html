@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block titulo %}Lista de estudiantes{% endblock %}
+
+{% block contenido %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Estudiantes</h2>
+        <p class="text-muted mb-0">Administración de estudiantes registrados.</p>
+    </div>
+
+    <a href="{{ url_for('crear_estudiante') }}" class="btn btn-primary">
+        Nuevo estudiante
+    </a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+
+        <form method="GET" action="{{ url_for('listar_estudiantes') }}">
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-5">
+                    <label class="form-label">Buscar estudiante</label>
+                    <input type="text"
+                           name="busqueda"
+                           class="form-control"
+                           placeholder="Apellido o correo"
+                           value="{{ busqueda }}">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Filtrar por carrera</label>
+                    <select name="carrera_id" class="form-select">
+                        <option value="">Todas las carreras</option>
+
+                        {% for carrera in carreras %}
+                        <option value="{{ carrera.id }}"
+                            {% if carrera_id|string == carrera.id|string %}
+                                selected
+                            {% endif %}>
+                            {{ carrera.nombre }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Buscar
+                    </button>
+
+                    <a href="{{ url_for('listar_estudiantes') }}"
+                       class="btn btn-secondary">
+                        Limpiar
+                    </a>
+                </div>
+
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <div class="d-flex justify-content-between mb-3">
+            <h5 class="mb-0">Estudiantes registrados</h5>
+            <span class="text-muted">
+                Total: {{ total }}
+            </span>
+        </div>
+
+        {% if estudiantes %}
+        <div class="table-responsive">
+
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Apellido</th>
+                        <th>Correo</th>
+                        <th>Carrera</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for estudiante in estudiantes %}
+                    <tr>
+                        <td>{{ estudiante.id }}</td>
+                        <td>{{ estudiante.nombre }}</td>
+                        <td>{{ estudiante.apellido }}</td>
+                        <td>{{ estudiante.correo }}</td>
+                        <td>{{ estudiante.carrera_nombre }}</td>
+
+                        <td>
+                            <div class="d-flex gap-2">
+
+                                <a href="{{ url_for('editar_estudiante', id=estudiante.id) }}"
+                                   class="btn btn-sm btn-warning">
+                                    Editar
+                                </a>
+
+                                <form method="POST"
+                                    action="{{ url_for('eliminar_estudiante', id=estudiante.id) }}"
+                                    onsubmit="return confirm('¿Estás seguro de eliminar este estudiante?')">
+
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        Eliminar
+                                    </button>
+
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        {% if total_paginas > 1 %}
+        <nav aria-label="Paginación de estudiantes">
+            <ul class="pagination justify-content-center mb-0">
+
+                <li class="page-item {% if pagina <= 1 %}disabled{% endif %}">
+                    <a class="page-link"
+                       href="{{ url_for('listar_estudiantes', pagina=pagina-1, busqueda=busqueda, carrera_id=carrera_id) }}">
+                        Anterior
+                    </a>
+                </li>
+
+                {% for numero in range(1, total_paginas + 1) %}
+                <li class="page-item {% if numero == pagina %}active{% endif %}">
+                    <a class="page-link"
+                       href="{{ url_for('listar_estudiantes', pagina=numero, busqueda=busqueda, carrera_id=carrera_id) }}">
+                        {{ numero }}
+                    </a>
+                </li>
+                {% endfor %}
+
+                <li class="page-item {% if pagina >= total_paginas %}disabled{% endif %}">
+                    <a class="page-link"
+                       href="{{ url_for('listar_estudiantes', pagina=pagina+1, busqueda=busqueda, carrera_id=carrera_id) }}">
+                        Siguiente
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+        {% endif %}
+
+        {% else %}
+        <div class="alert alert-info mb-0">
+            No se encontraron estudiantes registrados.
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

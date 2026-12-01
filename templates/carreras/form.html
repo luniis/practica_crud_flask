@@ -1,0 +1,81 @@
+
+{% extends 'base.html' %}
+
+{% if carrera %}
+    {% set encabezado = 'Editar Carrera' %}
+{% else %}
+    {% set encabezado = 'Nueva Carrera' %}
+{% endif %}
+
+{% block titulo %}{{ encabezado }}{% endblock %}
+
+{% block contenido %}
+
+<div class="row justify-content-center">
+
+    <div class="col-md-7">
+
+        <div class="card shadow-sm">
+
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0">{{ encabezado }}</h4>
+            </div>
+
+            <div class="card-body">
+
+                <form method="POST">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Nombre de la carrera
+                        </label>
+
+                        <input type="text"
+                               name="nombre"
+                               class="form-control"
+                               maxlength="100"
+                               required
+                               value="{{ carrera.nombre if carrera else '' }}"
+                               placeholder="Ingrese el nombre de la carrera">
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Descripcion
+                        </label>
+
+                        <textarea name="descripcion"
+                                  class="form-control"
+                                  maxlength="255"
+                                  rows="4"
+                                  placeholder="Ingrese una descripcion">{{ carrera.descripcion if carrera else '' }}</textarea>
+
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+
+                        <a href="{{ url_for('listar_carreras') }}"
+                           class="btn btn-secondary">
+                            Cancelar
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            Guardar Carrera
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block titulo %}Formulario de estudiante{% endblock %}
+
+{% block contenido %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h4 class="mb-0">
+                    {% if estudiante %}
+                        Editar estudiante
+                    {% else %}
+                        Registrar estudiante
+                    {% endif %}
+                </h4>
+            </div>
+
+            <div class="card-body">
+
+                <form method="POST">
+
+                    <div class="mb-3">
+                        <label class="form-label">Nombre</label>
+                        <input type="text"
+                               name="nombre"
+                               class="form-control"
+                               value="{{ estudiante.nombre if estudiante else '' }}"
+                               maxlength="80"
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Apellido</label>
+                        <input type="text"
+                               name="apellido"
+                               class="form-control"
+                               value="{{ estudiante.apellido if estudiante else '' }}"
+                               maxlength="80"
+                               required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Correo electrónico</label>
+                        <input type="email"
+                               name="correo"
+                               class="form-control"
+                               value="{{ estudiante.correo if estudiante else '' }}"
+                               maxlength="120"
+                               required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Carrera</label>
+
+                        <select name="carrera_id" class="form-select" required>
+                            <option value="">Seleccione una carrera</option>
+
+                            {% for carrera in carreras %}
+                            <option value="{{ carrera.id }}"
+                                {% if estudiante and estudiante.carrera_id == carrera.id %}
+                                    selected
+                                {% endif %}>
+                                {{ carrera.nombre }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('listar_estudiantes') }}"
+                           class="btn btn-secondary">
+                            Cancelar
+                        </a>
+
+                        <button type="submit" class="btn btn-primary">
+                            {% if estudiante %}
+                                Guardar cambios
+                            {% else %}
+                                Registrar estudiante
+                            {% endif %}
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
